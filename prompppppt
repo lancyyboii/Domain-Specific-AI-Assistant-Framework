@@ -1,0 +1,688 @@
+# Master Prompt: Build a Production-Ready Domain-Specific AI Assistant Framework
+
+## Project Overview
+Build a complete, portfolio-ready framework for creating specialized AI assistants that can be customized for different domains (legal, medical, financial). The system should demonstrate advanced RAG implementation, prompt engineering, hallucination detection, and accuracy evaluation - making it impressive for AI/ML engineering roles.
+
+## Core Requirements
+
+### 1. System Architecture
+- **Backend**: Python FastAPI with async support
+- **LLM Integration**: OpenAI API (GPT-4) or Anthropic Claude with fallback
+- **Vector Database**: Pinecone or Weaviate for RAG
+- **Embeddings**: OpenAI text-embedding-3-large or sentence-transformers
+- **Document Processing**: LangChain for document loading and chunking
+- **Evaluation**: Custom metrics + LLM-as-judge for quality assessment
+- **Frontend**: React dashboard with chat interface
+- **Caching**: Redis for response caching and rate limiting
+- **Database**: PostgreSQL for conversation history and analytics
+- **Deployment**: Docker containers on AWS
+
+### 2. Demo Implementation: Three Specialized Assistants
+
+#### Assistant 1: Legal Contract Analyzer
+- **Knowledge Base**: 50+ legal contract templates, case law summaries
+- **Capabilities**:
+  - Contract clause analysis
+  - Risk identification in agreements
+  - Plain language explanations of legal terms
+  - Comparison between contract versions
+- **Custom Prompts**: Legal reasoning chain, cite sources requirement
+- **Evaluation**: Citation accuracy, hallucination detection for case law
+
+#### Assistant 2: Medical Literature Assistant
+- **Knowledge Base**: Medical research papers, clinical guidelines, drug information
+- **Capabilities**:
+  - Literature search and summarization
+  - Drug interaction checking
+  - Clinical guideline recommendations
+  - Research paper analysis
+- **Custom Prompts**: Evidence-based reasoning, confidence scoring
+- **Evaluation**: Medical accuracy metrics, source verification
+
+#### Assistant 3: Financial Analysis Assistant
+- **Knowledge Base**: Financial reports, SEC filings, market analysis documents
+- **Capabilities**:
+  - Financial statement analysis
+  - Company research summaries
+  - Investment risk assessment
+  - Market trend interpretation
+- **Custom Prompts**: Quantitative reasoning chain, disclaimer generation
+- **Evaluation**: Numerical accuracy, fact verification
+
+### 3. Key Features to Implement
+
+#### Modular Framework Core
+- **Plugin Architecture**: Easy to add new domains
+- **Domain Configuration**: YAML/JSON config for each assistant
+- **Prompt Template System**: Reusable prompt chains
+- **RAG Pipeline**: Configurable retrieval strategies
+- **Custom Tool Integration**: Function calling for domain-specific tools
+
+#### Advanced RAG Implementation
+- **Hybrid Search**: Combine dense (vector) + sparse (BM25) retrieval
+- **Re-ranking**: Use cross-encoder for better result ordering
+- **Query Expansion**: Generate multiple search queries
+- **Contextual Compression**: Filter irrelevant retrieved content
+- **Citation Tracking**: Link responses to source documents
+- **Metadata Filtering**: Filter by document type, date, relevance
+
+#### Prompt Engineering System
+- **Prompt Chains**: Multi-step reasoning (Chain-of-Thought)
+- **Few-Shot Examples**: Domain-specific examples in prompts
+- **System Prompts**: Specialized instructions per domain
+- **Output Structuring**: Force JSON/structured outputs
+- **Guardrails**: Content filtering, scope limiting
+- **Prompt Versioning**: Track and A/B test prompts
+
+#### Hallucination Detection
+- **Source Attribution**: Every claim must cite source
+- **Confidence Scoring**: Model rates its own certainty
+- **Fact Verification**: Cross-check against knowledge base
+- **Consistency Checking**: Compare multiple generation attempts
+- **External Validation**: Use second LLM to verify claims
+- **Hallucination Metrics**: Track false claim rate
+
+#### Evaluation Framework
+- **Automated Metrics**:
+  - RAGAS (RAG Assessment Score)
+  - Faithfulness score (claims match sources)
+  - Answer relevancy
+  - Context precision/recall
+  - Latency metrics
+- **LLM-as-Judge**: GPT-4 evaluates response quality
+- **Human Evaluation Interface**: Rate responses 1-5 stars
+- **Benchmark Dataset**: 50+ test questions per domain
+- **A/B Testing**: Compare prompt variations
+
+#### User Interface
+- **Chat Interface**: Clean conversation UI with streaming
+- **Source Display**: Show retrieved documents with highlights
+- **Confidence Indicators**: Visual confidence scores
+- **Citation Links**: Click to see source documents
+- **Domain Switcher**: Toggle between assistants
+- **Feedback System**: Thumbs up/down on responses
+- **Conversation Export**: Download chat history
+
+#### Admin Dashboard
+- **Analytics Overview**:
+  - Total queries per domain
+  - Average response time
+  - Hallucination rate
+  - User satisfaction scores
+- **Knowledge Base Management**:
+  - Upload new documents
+  - View indexed content
+  - Re-index trigger
+  - Document statistics
+- **Prompt Management**:
+  - Edit system prompts
+  - View prompt versions
+  - A/B test results
+- **Evaluation Results**:
+  - Benchmark scores over time
+  - Failed query analysis
+  - Accuracy trends
+
+### 4. Technical Specifications
+
+#### API Endpoints
+```
+POST /api/chat - Send message to assistant
+GET /api/chat/history/{session_id} - Get conversation history
+POST /api/evaluate - Evaluate response quality
+POST /api/documents/upload - Upload domain documents
+POST /api/documents/reindex - Trigger re-indexing
+GET /api/assistants - List available assistants
+GET /api/assistants/{id}/config - Get assistant configuration
+POST /api/assistants/{id}/config - Update assistant config
+GET /api/metrics/hallucination - Get hallucination metrics
+GET /api/metrics/performance - Get performance metrics
+POST /api/feedback - Submit user feedback
+GET /api/benchmark/results - Get evaluation results
+```
+
+#### RAG Pipeline Architecture
+```
+1. Query Analysis
+   - Extract intent
+   - Identify domain
+   - Generate search queries (3-5 variations)
+
+2. Retrieval
+   - Vector search (top 20)
+   - BM25 search (top 20)
+   - Hybrid fusion (RRF - Reciprocal Rank Fusion)
+   - Metadata filtering
+
+3. Re-ranking
+   - Cross-encoder scoring
+   - Select top 5 most relevant
+
+4. Context Compression
+   - Extract relevant sentences
+   - Remove redundancy
+   - Maintain citations
+
+5. Generation
+   - Inject context into prompt
+   - Generate response with citations
+   - Extract confidence score
+
+6. Validation
+   - Verify citations exist
+   - Check factual consistency
+   - Flag potential hallucinations
+```
+
+#### Prompt Chain Example (Legal Assistant)
+```
+Step 1: Analysis Planning
+"Given this legal question, break it down into sub-questions..."
+
+Step 2: Research
+"For each sub-question, search the knowledge base..."
+
+Step 3: Legal Reasoning
+"Apply legal principles to the retrieved information..."
+
+Step 4: Synthesis
+"Combine findings into a comprehensive answer with citations..."
+
+Step 5: Risk Assessment
+"Identify potential legal risks or uncertainties..."
+
+Step 6: Plain Language
+"Translate legal jargon into clear explanations..."
+```
+
+#### Document Schema (PostgreSQL)
+```sql
+CREATE TABLE documents (
+  id UUID PRIMARY KEY,
+  domain VARCHAR(50),
+  title TEXT,
+  content TEXT,
+  metadata JSONB,
+  embedding_id VARCHAR(255),
+  upload_date TIMESTAMP,
+  last_indexed TIMESTAMP,
+  chunk_count INTEGER
+);
+
+CREATE TABLE conversations (
+  id UUID PRIMARY KEY,
+  session_id UUID,
+  assistant_id VARCHAR(50),
+  user_message TEXT,
+  assistant_response TEXT,
+  sources JSONB,
+  confidence_score FLOAT,
+  hallucination_score FLOAT,
+  response_time_ms INTEGER,
+  created_at TIMESTAMP
+);
+
+CREATE TABLE evaluations (
+  id UUID PRIMARY KEY,
+  conversation_id UUID REFERENCES conversations(id),
+  faithfulness_score FLOAT,
+  relevancy_score FLOAT,
+  human_rating INTEGER,
+  evaluation_method VARCHAR(50),
+  created_at TIMESTAMP
+);
+```
+
+### 5. Implementation Steps
+
+#### Phase 1: Core Framework (Week 1)
+1. Set up project structure with modular architecture
+2. Initialize FastAPI with async handlers
+3. Create domain configuration system (YAML-based)
+4. Implement plugin architecture for assistants
+5. Set up PostgreSQL and Redis
+6. Configure environment management
+7. Create base classes: BaseAssistant, BaseRetriever, BaseEvaluator
+
+#### Phase 2: RAG Implementation (Week 1-2)
+1. Integrate vector database (Pinecone/Weaviate)
+2. Implement document processing pipeline
+3. Create chunking strategies (RecursiveCharacterTextSplitter)
+4. Build hybrid search (vector + BM25)
+5. Implement re-ranking with cross-encoder
+6. Create citation tracking system
+7. Build context compression
+
+#### Phase 3: LLM Integration (Week 2)
+1. Set up OpenAI/Anthropic API clients
+2. Implement prompt template system
+3. Create prompt chain orchestrator
+4. Build streaming response handler
+5. Add retry logic with exponential backoff
+6. Implement response parsing and validation
+7. Create fallback mechanism (multiple LLM providers)
+
+#### Phase 4: Domain Assistants (Week 2-3)
+1. **Legal Assistant**:
+   - Gather legal document dataset (contracts, case summaries)
+   - Create legal-specific prompts
+   - Implement contract analysis tools
+   - Build risk assessment chain
+2. **Medical Assistant**:
+   - Gather medical literature dataset
+   - Create evidence-based reasoning prompts
+   - Implement drug interaction checker
+   - Build clinical guideline retriever
+3. **Financial Assistant**:
+   - Gather financial documents (10-Ks, earnings reports)
+   - Create financial analysis prompts
+   - Implement numerical fact checking
+   - Build market analysis chain
+
+#### Phase 5: Hallucination Detection (Week 3)
+1. Implement citation requirement system
+2. Create fact verification against sources
+3. Build confidence scoring mechanism
+4. Implement consistency checking (multiple generations)
+5. Create LLM-as-judge validator
+6. Build hallucination metrics dashboard
+7. Implement real-time flagging system
+
+#### Phase 6: Evaluation Framework (Week 3-4)
+1. Integrate RAGAS metrics library
+2. Implement faithfulness scoring
+3. Create relevancy evaluation
+4. Build LLM-as-judge system
+5. Create benchmark dataset (50+ questions per domain)
+6. Implement automated evaluation pipeline
+7. Build A/B testing framework for prompts
+
+#### Phase 7: Frontend Development (Week 4)
+1. Initialize React app with TypeScript
+2. Create chat interface with streaming
+3. Build source citation display
+4. Implement domain switcher
+5. Create confidence indicators
+6. Build feedback system (thumbs up/down)
+7. Add conversation export
+8. Implement responsive design
+
+#### Phase 8: Admin Dashboard (Week 4-5)
+1. Create analytics overview
+2. Build knowledge base management UI
+3. Implement prompt editor
+4. Create evaluation results visualization
+5. Build document upload interface
+6. Add re-indexing controls
+7. Create user feedback review system
+
+#### Phase 9: Testing & Optimization (Week 5)
+1. Write unit tests for RAG pipeline
+2. Test hallucination detection accuracy
+3. Benchmark response quality
+4. Performance testing (concurrent requests)
+5. Optimize vector search speed
+6. Test prompt chain variations
+7. Validate evaluation metrics
+
+#### Phase 10: Deployment & Documentation (Week 5-6)
+1. Create production Docker images
+2. Deploy to AWS (EC2/ECS)
+3. Set up CI/CD pipeline
+4. Configure monitoring (CloudWatch)
+5. Write comprehensive README
+6. Create architecture diagram
+7. Document each assistant's capabilities
+8. Record demo video (5-7 minutes)
+
+### 6. Code Quality Standards
+
+#### General Requirements
+- Type hints for all Python functions
+- Comprehensive docstrings
+- Error handling with custom exceptions
+- Structured logging (JSON format)
+- Configuration via environment variables
+- Async/await for I/O operations
+- Rate limiting on API endpoints
+
+#### Performance Targets
+- Response generation: < 3 seconds (streaming starts < 500ms)
+- RAG retrieval: < 1 second
+- Hallucination check: < 2 seconds
+- Support 50+ concurrent users
+- Handle 100k+ documents per domain
+
+#### Testing Coverage
+- RAG pipeline: 80%+ coverage
+- Prompt chains: Integration tests
+- Hallucination detection: Validation tests
+- API endpoints: Full coverage
+
+### 7. Portfolio Presentation
+
+#### Demo Scenarios
+
+**Scenario 1: Legal Contract Analysis**
+1. Upload sample contract
+2. Ask: "What are the key termination clauses?"
+3. Show: Retrieved relevant sections, analysis with citations
+4. Demonstrate: Confidence scores, source highlighting
+
+**Scenario 2: Hallucination Detection**
+1. Ask question with no answer in knowledge base
+2. Show: System refuses to hallucinate, admits uncertainty
+3. Compare: Without detection vs. with detection
+4. Display: Hallucination metrics dashboard
+
+**Scenario 3: Medical Literature Search**
+1. Ask: "What are the latest treatments for condition X?"
+2. Show: Evidence-based summary with paper citations
+3. Demonstrate: Confidence levels, source links
+4. Display: Quality metrics (faithfulness, relevancy)
+
+**Scenario 4: Evaluation System**
+1. Run benchmark questions
+2. Show: Automated evaluation results
+3. Display: Comparison of prompt versions
+4. Demonstrate: LLM-as-judge in action
+
+**Scenario 5: Framework Modularity**
+1. Show configuration for legal assistant
+2. Create new domain (e.g., HR policies) in 5 minutes
+3. Upload documents, configure prompts
+4. Demonstrate: Instant new assistant
+
+#### README Structure
+```markdown
+# Domain-Specific AI Assistant Framework
+
+## 🎯 Overview
+[Modular RAG framework explanation with demo GIF]
+
+## ✨ Key Innovations
+- Advanced RAG with hybrid search + re-ranking
+- Hallucination detection system
+- Comprehensive evaluation framework
+- Plug-and-play domain architecture
+
+## 🏗️ Architecture
+[System diagram showing RAG pipeline]
+
+## 🚀 Tech Stack
+[FastAPI, LangChain, Pinecone, OpenAI, React]
+
+## 🔍 Demo Assistants
+### Legal Contract Analyzer
+[Description + screenshot]
+
+### Medical Literature Assistant
+[Description + screenshot]
+
+### Financial Analysis Assistant
+[Description + screenshot]
+
+## 📸 Screenshots
+[Chat interface, admin dashboard, evaluation metrics]
+
+## 🛠️ Quick Start
+```bash
+docker-compose up
+```
+
+## 🎥 Demo Video
+[7-minute walkthrough]
+
+## 📊 Evaluation Results
+[Benchmark scores, hallucination rates]
+
+## 🧪 How to Create New Assistant
+[5-step guide with code example]
+
+## 📈 Performance Metrics
+[Response times, accuracy scores]
+
+## 🔬 Technical Deep Dive
+[RAG pipeline details, prompt engineering]
+
+## 📚 Research References
+[Papers on RAG, hallucination detection]
+```
+
+### 8. Advanced Features (Optional Enhancements)
+
+- **Multi-turn Conversation**: Context-aware follow-ups
+- **Query Clarification**: Ask user for more details
+- **Document Comparison**: Side-by-side analysis
+- **Custom Tools**: Domain-specific function calling (e.g., calculator for financial)
+- **Fine-tuned Models**: Fine-tune embeddings on domain data
+- **Active Learning**: Improve from user feedback
+- **Multi-modal Support**: Images in documents (charts, diagrams)
+- **Collaborative Filtering**: Learn from all users
+- **Export Reports**: Generate PDF summaries
+- **API Key Management**: Let users bring their own LLM keys
+
+### 9. Hallucination Detection Techniques
+
+#### Level 1: Citation Requirement
+```python
+system_prompt = """
+You MUST cite sources for every factual claim.
+Format: [Source: document_name, page X]
+If information is not in knowledge base, say "I don't have information about this."
+"""
+```
+
+#### Level 2: Confidence Scoring
+```python
+prompt = """
+After your answer, rate your confidence 0-100%:
+- 90-100%: Directly stated in sources
+- 70-89%: Strongly implied by sources
+- 50-69%: Partial information in sources
+- Below 50%: Uncertain or speculative
+"""
+```
+
+#### Level 3: Fact Verification
+```python
+# Generate response
+response = llm.generate(prompt)
+
+# Extract claims
+claims = extract_claims(response)
+
+# Verify each claim against sources
+for claim in claims:
+    if not verify_in_sources(claim, retrieved_docs):
+        flag_as_hallucination(claim)
+```
+
+#### Level 4: Consistency Check
+```python
+# Generate 3 times with different temperatures
+responses = [llm.generate(prompt, temp=t) for t in [0.3, 0.5, 0.7]]
+
+# Check consistency
+if responses_differ_significantly(responses):
+    hallucination_risk = "HIGH"
+```
+
+#### Level 5: LLM-as-Judge
+```python
+judge_prompt = f"""
+Original question: {question}
+Retrieved context: {context}
+AI response: {response}
+
+Does the response contain any claims not supported by the context?
+List any hallucinations found.
+"""
+```
+
+### 10. Evaluation Metrics Implementation
+
+#### Faithfulness Score
+```python
+def calculate_faithfulness(response, sources):
+    """
+    Claims in response that are supported by sources
+    """
+    claims = extract_claims(response)
+    supported = [c for c in claims if verify_in_sources(c, sources)]
+    return len(supported) / len(claims) if claims else 0
+```
+
+#### Answer Relevancy
+```python
+def calculate_relevancy(question, response):
+    """
+    How well the response addresses the question
+    """
+    # Use LLM to judge
+    score = llm_judge_relevancy(question, response)
+    return score
+```
+
+#### Context Precision
+```python
+def calculate_context_precision(retrieved_docs, ground_truth):
+    """
+    Proportion of retrieved docs that are relevant
+    """
+    relevant = [doc for doc in retrieved_docs if is_relevant(doc, ground_truth)]
+    return len(relevant) / len(retrieved_docs)
+```
+
+#### Context Recall
+```python
+def calculate_context_recall(retrieved_docs, ground_truth_docs):
+    """
+    Proportion of relevant docs that were retrieved
+    """
+    retrieved_relevant = [doc for doc in ground_truth_docs if doc in retrieved_docs]
+    return len(retrieved_relevant) / len(ground_truth_docs)
+```
+
+### 11. Deliverables Checklist
+
+- [ ] Modular framework with plugin architecture
+- [ ] Three fully functional domain assistants
+- [ ] Advanced RAG pipeline (hybrid search + re-ranking)
+- [ ] Hallucination detection system working
+- [ ] Comprehensive evaluation framework
+- [ ] LLM-as-judge implementation
+- [ ] Chat interface with streaming responses
+- [ ] Admin dashboard with analytics
+- [ ] 50+ benchmark questions per domain
+- [ ] Automated evaluation results
+- [ ] Docker Compose for local development
+- [ ] Deployed on AWS with public demo URL
+- [ ] Comprehensive README with technical details
+- [ ] Architecture diagram
+- [ ] API documentation (Swagger)
+- [ ] Demo video (5-7 minutes) showing all features
+- [ ] Unit and integration tests (70%+ coverage)
+- [ ] Performance benchmarks documented
+- [ ] Hallucination detection validation report
+- [ ] Evaluation metrics comparison (before/after improvements)
+- [ ] Guide: "How to Add New Domain in 5 Minutes"
+
+### 12. Dataset Preparation
+
+#### Legal Domain (50+ documents)
+- Contract templates (NDAs, employment agreements, service contracts)
+- Legal term definitions
+- Sample case law summaries (public domain)
+- Clause libraries
+
+#### Medical Domain (50+ documents)
+- Clinical guidelines (CDC, WHO public documents)
+- Drug information sheets
+- Medical terminology glossary
+- Research paper summaries (PubMed abstracts)
+
+#### Financial Domain (50+ documents)
+- Sample financial reports (10-K summaries)
+- Investment terminology
+- Market analysis reports
+- Financial ratios explanations
+
+**Note**: Use publicly available, non-sensitive documents only. Create synthetic examples where needed.
+
+### 13. Prompt Engineering Examples
+
+#### Legal Assistant System Prompt
+```
+You are a legal contract analysis assistant. Your role is to:
+1. Analyze contracts for key clauses and risks
+2. Explain legal terms in plain language
+3. Always cite specific sections/clauses
+4. Never provide legal advice - only analysis
+5. Flag ambiguous or concerning language
+
+Format responses as:
+- Summary of key points
+- Detailed analysis with citations
+- Risk assessment
+- Plain language explanation
+
+Always include: [Cite: Section X, Page Y] for claims.
+If asked for legal advice, respond: "I can provide analysis but not legal advice. Consult a licensed attorney."
+```
+
+#### Medical Assistant System Prompt
+```
+You are a medical literature assistant. Your role is to:
+1. Summarize medical research and guidelines
+2. Provide evidence-based information
+3. Always cite sources (studies, guidelines)
+4. Rate confidence level for each claim
+5. Never provide medical advice
+
+Format responses as:
+- Evidence summary
+- Supporting research citations
+- Confidence level (High/Medium/Low)
+- Clinical context
+
+Always include: [Source: Study name, Year] for claims.
+If asked for medical advice, respond: "This is educational information only. Consult a healthcare provider for medical advice."
+```
+
+## Success Metrics
+- Faithfulness score: >90% (claims match sources)
+- Hallucination rate: <5%
+- Response relevancy: >85%
+- Average response time: <3 seconds
+- User satisfaction: >4/5 stars
+- Benchmark accuracy: >80% per domain
+- System handles 50+ concurrent users
+- Professional presentation quality
+
+## Notes for AI IDE Agent
+- **SKIP ALL AUTHENTICATION AND LOGIN** - Demo project, no signup required
+- Focus on demonstrating RAG best practices
+- Make hallucination detection clearly visible in UI
+- Prioritize response quality over speed
+- Include educational explanations of techniques
+- Use publicly available datasets only
+- Make framework truly modular (easy to add domains)
+- Document every design decision
+- Create impressive visualizations of metrics
+- Show before/after comparisons (with/without techniques)
+- Make evaluation results prominent
+- Include failure cases in demo (show how system handles unknowns)
+- Optimize for demo-ability (fast setup, clear UI)
+- Focus on portfolio impact (what impresses AI/ML recruiters)
+
+## Research References to Include
+- RAG Papers: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+- Hallucination: "Survey of Hallucination in Natural Language Generation"
+- Evaluation: "RAGAS: Automated Evaluation of Retrieval Augmented Generation"
+- Prompt Engineering: "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"
+
+## Estimated Timeline
+**5-6 weeks** of focused development for a complete, production-ready framework that showcases advanced RAG techniques, hallucination detection, and evaluation systems - perfect for AI/ML engineering roles.
+
+This project demonstrates: Advanced RAG implementation, prompt engineering expertise, evaluation methodology, system design, LLM integration, and practical AI safety considerations.
